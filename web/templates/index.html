@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minimax Arena | Unbeatable Tic-Tac-Toe AI</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="logo">
+        <span class="icon">⚔️</span>
+        <h1>MINIMAX <span>ARENA</span></h1>
+      </div>
+      <div class="header-controls">
+        <button id="themeToggle" class="btn btn-icon" title="Toggle Theme">🌓</button>
+      </div>
+    </header>
+
+    <main class="arena-grid">
+      <!-- Left Column: Controls & Scoreboard -->
+      <section class="panel control-panel">
+        <h2>Game Settings</h2>
+        
+        <div class="form-group">
+          <label for="boardSize">Grid Size</label>
+          <select id="boardSize" class="select-input">
+            <option value="3" selected>3 x 3 (Standard)</option>
+            <option value="4">4 x 4 (Depth-limited 4)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Play As</label>
+          <div class="segmented-control">
+            <button type="button" class="segment-btn active" data-player="X">X (Blue)</button>
+            <button type="button" class="segment-btn" data-player="O">O (Red)</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>First Move</label>
+          <div class="segmented-control">
+            <button type="button" class="segment-btn active" data-first="human">You First</button>
+            <button type="button" class="segment-btn" data-first="ai">AI First</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty" class="select-input">
+            <option value="hard" selected>Hard (Unbeatable AI)</option>
+            <option value="medium">Medium (Blocks & Tactics)</option>
+            <option value="easy">Easy (Casual)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="algorithm">Algorithm</label>
+          <select id="algorithm" class="select-input">
+            <option value="alphabeta" selected>Alpha-Beta Pruning</option>
+            <option value="minimax">Plain Minimax</option>
+          </select>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <label>
+            <input type="checkbox" id="memoToggle"> Enable Transposition Table (Memo)
+          </label>
+        </div>
+
+        <button id="newGameBtn" class="btn btn-primary btn-block">Start New Match</button>
+
+        <div class="scoreboard-card">
+          <h3>Scoreboard</h3>
+          <div class="stats-grid">
+            <div class="stat-box wins">
+              <span class="stat-val" id="statWins">0</span>
+              <span class="stat-lbl">Wins</span>
+            </div>
+            <div class="stat-box draws">
+              <span class="stat-val" id="statDraws">0</span>
+              <span class="stat-lbl">Draws</span>
+            </div>
+            <div class="stat-box losses">
+              <span class="stat-val" id="statLosses">0</span>
+              <span class="stat-lbl">Losses</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Center Column: Game Board & Action Bar -->
+      <section class="panel board-panel">
+        <div class="status-banner" id="statusBanner">
+          <span id="turnIndicator">Player X's Turn</span>
+          <span id="aiThinkingBadge" class="badge-thinking hidden">⚡ AI Thinking...</span>
+        </div>
+
+        <div class="board-wrapper">
+          <div id="board" class="board size-3">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button id="hintBtn" class="btn btn-secondary">💡 Hint</button>
+          <button id="undoBtn" class="btn btn-secondary">↩️ Undo</button>
+          <button id="benchmarkBtn" class="btn btn-secondary">📊 Benchmark</button>
+        </div>
+
+        <div id="hintOutput" class="hint-banner hidden"></div>
+      </section>
+
+      <!-- Right Column: Game-Tree Analysis & Performance Metrics -->
+      <section class="panel analysis-panel">
+        <h2>Game-Tree Analysis</h2>
+        <p class="panel-subtitle">Evaluated scores for all legal moves (higher is better for current player):</p>
+        <div id="analysisList" class="analysis-list">
+          <p class="placeholder-text">Click "Hint" or make a move to inspect minimax search scores.</p>
+        </div>
+
+        <div class="metrics-card">
+          <h3>AI Search Performance</h3>
+          <div class="metric-row">
+            <span>Nodes Explored:</span>
+            <strong id="metricNodes">-</strong>
+          </div>
+          <div class="metric-row">
+            <span>Decision Latency:</span>
+            <strong id="metricTime">-</strong>
+          </div>
+          <div class="metric-row">
+            <span>Current Evaluated Score:</span>
+            <strong id="metricScore">-</strong>
+          </div>
+        </div>
+
+        <div class="history-card">
+          <h3>Move History</h3>
+          <ol id="historyList" class="history-list"></ol>
+        </div>
+      </section>
+    </main>
+
+    <!-- Benchmark Modal -->
+    <div id="benchmarkModal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Minimax vs Alpha-Beta Pruning Benchmark</h2>
+          <button id="closeModalBtn" class="btn-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>Real-time node count and pruning efficiency comparison across game stages:</p>
+          <div class="canvas-container">
+            <canvas id="benchmarkCanvas" width="600" height="320"></canvas>
+          </div>
+          <div id="benchmarkTableWrapper" class="benchmark-table-wrapper">
+            <!-- Injected table -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

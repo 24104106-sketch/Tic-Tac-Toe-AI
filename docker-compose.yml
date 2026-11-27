@@ -1,0 +1,15 @@
+services:
+  minimax-arena:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: minimax-arena-app
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    environment:
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
